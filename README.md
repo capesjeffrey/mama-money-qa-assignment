@@ -10,7 +10,7 @@
 
 Run all commands from the repo root.
 
-The sandbox provided with the assignment is in [mm-sandbox/](mm-sandbox/), unchanged. Its `docker-compose.yml` starts the sandbox API on `localhost:4000` and MockServer on `localhost:1080`, with both provider URLs pointing at MockServer.
+The sandbox provided with the assignment is in [mm-sandbox/](mm-sandbox/), unchanged apart from moving its `.gitignore` rules to the root `.gitignore`. Its `docker-compose.yml` starts the sandbox API on `localhost:4000` and MockServer on `localhost:1080`, with both provider URLs pointing at MockServer.
 
 Requires Docker, Node 22+ and `sqlite3`.
 

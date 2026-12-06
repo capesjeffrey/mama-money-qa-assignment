@@ -7,3 +7,8 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Sandbox
+mm-sandbox/data/*.db
+__pycache__/
+*.pyc
