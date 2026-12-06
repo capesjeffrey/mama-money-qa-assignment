@@ -1,0 +1,41 @@
+info:
+  name: 5. transfers
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:4000/transfers
+  body:
+    type: json
+    data: |-
+      {
+        "customerId": "{{customerID}}",
+        "amount": 50,
+        "sendCurrency": "USD",
+        "receiveCurrency": "NGN"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("transferID", res.body.id);
+    - type: tests
+      code: |-
+        test("Transfer fails (FX provider error)", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(502);
+          expect(body).to.have.property("error", "fx rate provider returned an error");
+          expect(body).to.have.property("status", 503);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Creates a transfer to NGN, so the FX mock returns 503 and the sandbox fails to lock a rate.

@@ -1,0 +1,26 @@
+info:
+  name: 0. reset-mock-expectations
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/reset
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("All expectations cleared!", () => {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Clears all existing MockServer expectations.

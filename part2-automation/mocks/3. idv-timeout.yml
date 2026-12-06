@@ -1,0 +1,49 @@
+info:
+  name: 3. idv-timeout
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/expectation
+  body:
+    type: json
+    data: |-
+      {
+        "priority": 10,
+        "httpRequest": {
+          "method": "POST",
+          "path": "/verify",
+          "body": {
+            "type": "JSON",
+            "json": {
+              "name": "timeout"
+            }
+          }
+        },
+        "httpResponse": {
+          "delay": {
+            "timeUnit": "SECONDS",
+            "value": 10
+          },
+          "statusCode": 504
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expectation registered", () => {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Registers the IDV timeout mock; /verify for a customer named timeout responds after 10s.

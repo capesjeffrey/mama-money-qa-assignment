@@ -1,0 +1,34 @@
+info:
+  name: 3. customers-verify (verified)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:4000/customers/{{customerID}}/verify
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Verify customer (verified)", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.have.property("id", bru.getVar("customerID"));
+          expect(body).to.have.property("name", bru.getVar("customerName"));
+          expect(body).to.have.property("email", bru.getVar("customerEmail"));
+          expect(body).to.have.property("country", bru.getVar("customerCountry"));
+          expect(body).to.have.property("kycStatus", "verified");
+          expect(body).to.have.property("kycReason", null);
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Verifies the customer through the mocked IDV provider, which returns verified.

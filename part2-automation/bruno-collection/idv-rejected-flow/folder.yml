@@ -1,0 +1,7 @@
+info:
+  name: idv-rejected-flow
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit

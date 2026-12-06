@@ -1,0 +1,35 @@
+info:
+  name: 5. transfer-status (1000 failed)
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: http://localhost:4000/transfers/{{transferID1000}}
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        await bru.sleep(9000);
+    - type: tests
+      code: |-
+        test("Transfer of 1000 failed", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.have.property("id", bru.getVar("transferID1000"));
+          expect(body).to.have.property("customerId", bru.getVar("customerID"));
+          expect(body).to.have.property("amount", 1000);
+          expect(body).to.have.property("status", "failed");
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Waits 9s for the 8s settlement delay to pass, then confirms the 1000 transfer settled as failed.

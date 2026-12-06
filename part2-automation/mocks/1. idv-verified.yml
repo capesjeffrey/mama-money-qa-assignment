@@ -1,0 +1,41 @@
+info:
+  name: 1. idv-verified
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/expectation
+  body:
+    type: json
+    data: |-
+      {
+        "httpRequest": {
+          "method": "POST",
+          "path": "/verify"
+        },
+        "httpResponse": {
+          "statusCode": 200,
+          "body": {
+            "result": "verified"
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expectation registered", () => {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Registers the IDV success mock; any /verify request returns verified.

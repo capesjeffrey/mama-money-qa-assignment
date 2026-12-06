@@ -1,0 +1,38 @@
+info:
+  name: 5. transfers (409 customer not verified)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:4000/transfers
+  body:
+    type: json
+    data: |-
+      {
+        "customerId": "{{customerID}}",
+        "amount": 50,
+        "sendCurrency": "USD",
+        "receiveCurrency": "ZAR"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Transfer refused (not verified)", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(409);
+          expect(body).to.have.property("error", "customer is not verified");
+          expect(body).to.have.property("kycStatus", "pending");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Tries to create a transfer for the still-pending customer, which the sandbox should refuse with 409 because they are not verified.

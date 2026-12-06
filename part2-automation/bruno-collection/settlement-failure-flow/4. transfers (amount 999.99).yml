@@ -1,0 +1,52 @@
+info:
+  name: 4. transfers (amount 999.99)
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:4000/transfers
+  body:
+    type: json
+    data: |-
+      {
+        "customerId": "{{customerID}}",
+        "amount": 999.99,
+        "sendCurrency": "USD",
+        "receiveCurrency": "ZAR"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("transferID999", res.body.id);
+        } else {
+          bru.setVar("transferID999", "none");
+        }
+    - type: tests
+      code: |-
+        test("Create transfer (999.99)", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(201);
+          expect(body).to.have.property("id").that.is.not.null;
+          expect(body).to.have.property("customerId", bru.getVar("customerID"));
+          expect(body).to.have.property("amount", req.body.amount);
+          expect(body).to.have.property("sendCurrency", req.body.sendCurrency);
+          expect(body).to.have.property("receiveCurrency", req.body.receiveCurrency);
+          expect(body).to.have.property("lockedRate", 129.4567);
+          expect(body).to.have.property("fee", 20);
+          expect(body).to.have.property("status", "pending_settlement");
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Creates a transfer of 999.99, just below the settlement failure threshold, and stores its id as transferID999.

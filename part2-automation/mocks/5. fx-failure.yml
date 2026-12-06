@@ -1,0 +1,44 @@
+info:
+  name: 5. fx-failure
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/expectation
+  body:
+    type: json
+    data: |-
+      {
+        "priority": 10,
+        "httpRequest": {
+          "method": "GET",
+          "path": "/rate",
+          "queryStringParameters": {
+            "to": [
+              "NGN"
+            ]
+          }
+        },
+        "httpResponse": {
+          "statusCode": 503
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expectation registered", () => {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Registers the FX failure mock; /rate with to=NGN returns 503.
