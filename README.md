@@ -6,6 +6,8 @@
 | 2. API automation (Bruno) | [part2-automation/](part2-automation/) |
 | 3. Sprint testing & coordination | [part3-coordination/RESPONSES.md](part3-coordination/RESPONSES.md) |
 
+Parts 1 and 3 are written answers and need no setup. Only Part 2 has anything to run.
+
 ## Running Part 2
 
 Run all commands from the repo root.
@@ -33,3 +35,5 @@ sqlite3 -readonly -header -column mm-sandbox/data/sandbox.db < part2-automation/
 # 5. Stop everything
 (cd mm-sandbox && docker compose down -v)
 ```
+
+The E2E run is expected to report failures. The `lockedRate` check in `success-flow` steps 6 and 7 fails on purpose, because the API returns a different rate after the transfer is created. See the [Part 2 README](part2-automation/README.md) for why, and for how to run the collections in the Bruno app instead of the CLI.
