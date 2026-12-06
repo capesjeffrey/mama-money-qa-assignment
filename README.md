@@ -8,6 +8,8 @@
 
 ## Running Part 2
 
+Run all commands from the repo root.
+
 The sandbox provided with the assignment is in [mm-sandbox/](mm-sandbox/), unchanged. Its `docker-compose.yml` starts the sandbox API on `localhost:4000` and MockServer on `localhost:1080`, with both provider URLs pointing at MockServer.
 
 Requires Docker, Node 22+ and `sqlite3`.
@@ -26,7 +28,7 @@ npm install -g @usebruno/cli@4.4.0
 (cd part2-automation/bruno-collection && bru run)
 
 # 4. Run the SQL checks against the sandbox database
-sqlite3 -readonly -header -column mm-sandbox/data/sandbox.db < part2-automation/sql/<query>.sql
+sqlite3 -readonly -header -column mm-sandbox/data/sandbox.db < part2-automation/sql/query.sql
 
 # 5. Stop everything
 (cd mm-sandbox && docker compose down -v)

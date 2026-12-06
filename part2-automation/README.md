@@ -92,18 +92,20 @@ WHERE customer_id = '3e20e3fb9a0a';
 ```
 
 ![SQLite query result: the 1000.00 transfer is failed and the 999.99 transfer is completed](sql/settlement-query.png)
+
 ![Bruno GET /transfers/:id response for the 1000.00 transfer, status failed](sql/settlement-1000.png)
+
 ![Bruno GET /transfers/:id response for the 999.99 transfer, status completed](sql/settlement-999.99.png)
 
 ```sql
 SELECT *
 FROM transfers
-WHERE customer_id = 'be3bb27fcc86'
+WHERE customer_id = 'be3bb27fcc86';
 ```
 
-![SQLite query result: the transfer-status returns no record](sql/fx-failure-query.png)
-![Bruno GET /transfers/:id response for the non-existent transfer, status 404 not found](sql/fx-failure-error.png)
+![SQLite query result: the transfer table returns no rows](sql/fx-failure-query.png)
 
+![Bruno GET /transfers/:id response for the non-existent transfer, status 404 not found](sql/fx-failure-error.png)
 
 ## Not covered
 
@@ -112,4 +114,4 @@ WHERE customer_id = 'be3bb27fcc86'
 
 ## Time spent
 
-Regarding running over the 55 minutes recommended time. I spent roughly 7 hours on this to thoroughly understand the project in order to put my best work forward in terms of validating the feature. This is how I approach my work in the real world as well. I might take longer to get work out but I prefer being thorough over anything else, especially in the fintech industy.
+Regarding running over the 55 minutes recommended time. I spent roughly 7 hours on this to thoroughly understand the project in order to put my best work forward in terms of validating the feature. This is how I approach my work in the real world as well. I might take longer to get work out but I prefer being thorough over anything else, especially in the fintech industry.
