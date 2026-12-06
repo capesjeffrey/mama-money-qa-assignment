@@ -1,0 +1,7 @@
+info:
+  name: fx-failure-flow
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit

@@ -1,0 +1,49 @@
+info:
+  name: 2. idv-rejected
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/expectation
+  body:
+    type: json
+    data: |-
+      {
+        "priority": 10,
+        "httpRequest": {
+          "method": "POST",
+          "path": "/verify",
+          "body": {
+            "type": "JSON",
+            "json": {
+              "name": "rejected"
+            }
+          }
+        },
+        "httpResponse": {
+          "statusCode": 200,
+          "body": {
+            "result": "rejected",
+            "reason": "document_mismatch"
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expectation registered", () => {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Registers the IDV rejection mock; /verify for a customer named rejected returns rejected with reason document_mismatch.

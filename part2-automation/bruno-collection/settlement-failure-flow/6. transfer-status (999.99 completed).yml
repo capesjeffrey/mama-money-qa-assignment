@@ -1,0 +1,32 @@
+info:
+  name: 6. transfer-status (999.99 completed)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:4000/transfers/{{transferID999}}
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Transfer of 999.99 completed", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.have.property("id", bru.getVar("transferID999"));
+          expect(body).to.have.property("customerId", bru.getVar("customerID"));
+          expect(body).to.have.property("amount", 999.99);
+          expect(body).to.have.property("status", "completed");
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Confirms the 999.99 transfer settled as completed, as the previous step already waited for the settlement delay.

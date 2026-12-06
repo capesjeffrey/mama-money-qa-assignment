@@ -1,0 +1,52 @@
+info:
+  name: 1. customers
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:4000/customers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Jeffrey Capes",
+        "email": "jc@test.com",
+        "country": "ZAF"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.status === 201) {
+          bru.setVar("customerID", res.body.id);
+          bru.setVar("customerName", req.body.name);
+          bru.setVar("customerEmail", req.body.email);
+          bru.setVar("customerCountry", req.body.country);
+        } else {
+          bru.setVar("customerID", "none");
+        }
+    - type: tests
+      code: |-
+        test("Create customer", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(201);
+          expect(body).to.have.property("id").that.is.not.null;
+          expect(body).to.have.property("name", req.body.name);
+          expect(body).to.have.property("email", req.body.email);
+          expect(body).to.have.property("country", req.body.country);
+          expect(body).to.have.property("kycStatus", "pending");
+          expect(body).to.have.property("kycReason", null);
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Creates a customer for the FX failure flow and stores its id as customerID.

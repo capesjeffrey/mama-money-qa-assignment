@@ -1,0 +1,36 @@
+info:
+  name: 6. transfer-status (pending_settlement)
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:4000/transfers/{{transferID}}
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Transfer is pending settlement", function () {
+          const body = res.getBody();
+          expect(res.getStatus()).to.equal(200);
+          expect(body).to.have.property("id", bru.getVar("transferID"));
+          expect(body).to.have.property("customerId", bru.getVar("customerID"));
+          expect(body).to.have.property("amount", bru.getVar("transferAmount"));
+          expect(body).to.have.property("sendCurrency", bru.getVar("transferSendCurrency"));
+          expect(body).to.have.property("receiveCurrency", bru.getVar("transferReceiveCurrency"));
+          expect(body).to.have.property("lockedRate", bru.getVar("lockedRate"));
+          expect(body).to.have.property("fee", bru.getVar("transferFee"));
+          expect(body).to.have.property("status", "pending_settlement");
+          expect(body).to.have.property("created_at").that.matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Confirms the new transfer starts in pending_settlement.

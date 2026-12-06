@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  mockserver:
+    image: mockserver/mockserver:latest
+    ports:
+      - "1080:1080"
+
+  sandbox:
+    build: .
+    ports:
+      - "4000:4000"
+    environment:
+      - IDV_PROVIDER_URL=http://mockserver:1080
+      - FX_PROVIDER_URL=http://mockserver:1080
+      - SETTLEMENT_DELAY_SECONDS=8
+      - SETTLEMENT_FAILURE_THRESHOLD=1000
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mockserver

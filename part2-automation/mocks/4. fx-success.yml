@@ -1,0 +1,42 @@
+info:
+  name: 4. fx-success
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:1080/mockserver/expectation
+  body:
+    type: json
+    data: |-
+      {
+        "httpRequest": {
+          "method": "GET",
+          "path": "/rate"
+        },
+        "httpResponse": {
+          "statusCode": 200,
+          "body": {
+            "rate": 129.4567,
+            "asOf": "2026-12-01T00:00:00Z"
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Expectation registered", () => {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Registers the FX success mock; any /rate request returns rate 129.4567.
