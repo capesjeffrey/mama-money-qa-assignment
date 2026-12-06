@@ -2,6 +2,8 @@
 
 ## 1. Five questions before writing test cases
 
+> List the five questions you'd ask before writing a single test case, in priority order, with a one-line reason for each.
+
 1. **Which fee rule is the source of truth: spec v0.3 or the Slack change?**
 
    *Reason:* The company is about to charge customers based on a rule nobody has approved.
@@ -34,7 +36,7 @@
 
 - The main reason I'd consider this the riskiest assumption is that every test derived from it could be wrong, and those tests would still pass against the wrong rule.
 - The fee is a non-refundable amount and therefore cannot simply be undone; a customer whose lock expires before performing the transfer loses the fee.
-- The Staging implementation is incorrect, matching neither the spec nor the Slack message.
+- The staging implementation is incorrect, matching neither the spec nor the Slack message.
 
 ---
 
@@ -44,13 +46,13 @@
 
 *What I think is actually implemented:*
 
-The $50 (R900) transfer was charged and the $1500 (R27000) transfer was not, so the comparison seems inverted. What I can't tell from two data points is whether it compares the ZAR converted amount or the raw USD amount against 1000.
+The $50 (R900) transfer was charged and the $1,500 (R27,000) transfer was not, so the comparison seems inverted. What I can't tell from two data points is whether it compares the ZAR converted amount or the raw USD amount against 1000.
 
 *How I'd confirm:*
 
 - To check whether it converts to ZAR first, I'd run tests transferring amounts, which when converted would be below ($55=R990) and above ($56=R1008) the threshold with the rate lock in place. If the fee flips between these, it's converting to ZAR.
-- To check whether it compares the raw USD amount, I'd run tests transferring amounts for $999.99 & $1000.01 with the rate lock in place. If the fee flips between these, it's comparing raw USD.
-- Verify the lock fee config for Staging; either via the codebase (merge request) or database, or wherever it may be set.
+- To check whether it compares the raw USD amount, I'd run tests transferring amounts for $999.99 & $1,000.01 with the rate lock in place. If the fee flips between these, it's comparing raw USD.
+- Verify the lock fee config for staging; either via the codebase (merge request) or database, or wherever it may be set.
 - Verify whether the platform fee was charged per transfer.
 
-Only once I have sufficient evidence would I present my findings to the developer and/or PM verifying the behaviour experienced in Staging.
+Only once I have sufficient evidence would I present my findings to the developer and/or PM verifying the behaviour experienced in staging.

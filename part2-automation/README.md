@@ -6,7 +6,7 @@
 |---|---|
 | `mocks/` | Bruno collection that registers the IDV and FX mocks with MockServer. Run this first. |
 | `bruno-collection/` | Bruno E2E collection that tests the sandbox API. One folder per flow. |
-| `sql/` | SQL check against the sandbox database. |
+| `sql/` | SQL checks against the sandbox database. |
 
 ## How to run
 
@@ -20,6 +20,8 @@
 4. Run the **bruno-collection** collection with the Collection Runner.
 
 If the containers get restarted, the mocks are lost and step 3 has to be run again.
+
+To run everything from the command line instead, including the SQL checks, see [Running Part 2](../README.md#running-part-2) in the top-level README.
 
 ### Expected result
 
@@ -56,6 +58,7 @@ Every flow creates its own customer, so the flows don't depend on each other. Th
 ## What didn't match the API reference
 
 - **Field names.** The reference says `kyc_status`, but the API returns `kycStatus`. Most fields are camelCase, but `created_at` is snake_case.
+
 - **The locked rate changes.** `POST /transfers` returns the rate exactly as the FX provider sent it (`129.4567`). The database stores it rounded to 2 decimals (`129.46`), and `GET /transfers/:id` returns the rounded value. So the same transfer shows two different locked rates. For a rate lock feature, that looks like a real bug.
 
 - **Settlement can fail.** The reference only says the status "resolves after a short delay". In practice, transfers of 1000 or more end as `failed`, and smaller ones end as `completed`. This comes from `SETTLEMENT_FAILURE_THRESHOLD=1000` in the compose file and isn't documented.
@@ -63,6 +66,8 @@ Every flow creates its own customer, so the flows don't depend on each other. Th
 - **Settlement only happens when the transfer is read.** The status is only updated when someone calls `GET /transfers/:id` after the delay. If nobody reads it, the database still says `pending_settlement`.
 
 - **Undocumented fields and endpoints.** The responses include `fee` (2% of the amount), `kycReason` and `created_at`, none of which are in the reference. There's also a `GET /health` endpoint.
+
+- **The fee is rounded.** The fee is rounded to 2 decimals, which isn't documented. A 999.99 transfer is charged `20.0`, not the exact 2% (`19.9998`).
 
 - **Error responses aren't documented.**
   - A transfer for an unverified customer returns `409` with `"customer is not verified"`.
@@ -73,15 +78,19 @@ Every flow creates its own customer, so the flows don't depend on each other. Th
 
 - The rate should not change after it's locked. That's why the `lockedRate` check expects the same value on every request, and why it fails.
 - The customer names `rejected` and `timeout`, and the currency `NGN`, are only test triggers for the mocks.
-- The FX mock returns the same rate for every currency, which is fine for these tests.
+- The FX mock returns the same rate for every currency.
 - The settlement wait is 9 seconds, based on `SETTLEMENT_DELAY_SECONDS=8` in the compose file.
 - The fee is 2% of the amount. This matches the platform fee in the Part 1 spec and what the API returned.
 - The happy path uses USD to KES, to match the Kenya corridor used in the brief.
+- The other flows use USD to ZAR. The corridor doesn't affect what they test, because the FX mock returns the same rate for every currency. Only the happy path needed to match a Rate Lock corridor.
 
 ## Data-layer check
 
-- My SQL query performs a data layer validation of the `settlement-failure-flow` AND the weak check of the `fx-failure-flow` step 6 (in the API collection) to actually prove no transfer record was created in the data layer.
-- Both queries SELECT all records from the `transfers` table for the `customer_id`.
+- The first query validates the `settlement-failure-flow` at the data layer.
+- The second query backs up the weak check in `fx-failure-flow` step 6 (in the API collection). It proves no transfer record was created in the data layer.
+- Both queries `SELECT` all records from the `transfers` table for the `customer_id`.
+- The queries are in [sql/query.sql](sql/query.sql), with comments on what each one proves.
+- The customer IDs are from my own run, because the database isn't committed. To reproduce, replace them with the `customerID` values from your run.
 
 ### Evidence
 
@@ -103,7 +112,7 @@ FROM transfers
 WHERE customer_id = 'be3bb27fcc86';
 ```
 
-![SQLite query result: the transfer table returns no rows](sql/fx-failure-query.png)
+![SQLite query result: the transfers table returns no rows](sql/fx-failure-query.png)
 
 ![Bruno GET /transfers/:id response for the non-existent transfer, status 404 not found](sql/fx-failure-error.png)
 

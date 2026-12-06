@@ -21,7 +21,11 @@ runtime:
   scripts:
     - type: after-response
       code: |-
-        bru.setVar("transferID", res.body.id);
+        if (res.status === 201) {
+          bru.setVar("transferID", res.body.id);
+        } else {
+          bru.setVar("transferID", "none");
+        }
     - type: tests
       code: |-
         test("Transfer fails (FX provider error)", function () {
